@@ -1,0 +1,6 @@
+{
+  "name": "Quote & Receipt",
+  "description": "Minimal white-page Quotation and Money Receipt builder with Saudi Riyal (SAR), automatic 15% VAT exclusive/inclusive calculations, one-click conversion, amount in words, Saudi payment methods, ZATCA QR code, and print-ready PDF export.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

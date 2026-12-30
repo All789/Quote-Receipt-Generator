@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Quote &amp; Receipt</string>
+    <string name="tab_editor">Editor</string>
+    <string name="tab_preview">Preview</string>
+    <string name="tab_archive">Saved</string>
+    <string name="doc_type_quotation">Quotation</string>
+    <string name="doc_type_receipt">Money Receipt</string>
+    <string name="doc_type_quotation_bn">কোটেশন</string>
+    <string name="doc_type_receipt_bn">মানি রিসিট</string>
+    <string name="convert_to_receipt">রিসিটে রূপান্তর / Convert to Receipt</string>
+    <string name="export_print_pdf">Print / PDF</string>
+    <string name="share_pdf">Share PDF</string>
+    <string name="save_document">Save</string>
+    <string name="new_document">New Blank</string>
+    <string name="vat_exclusive">Exclusive (+15%)</string>
+    <string name="vat_inclusive">Inclusive (15%)</string>
+    <string name="zatca_qr_label">ZATCA QR</string>
+</resources>
