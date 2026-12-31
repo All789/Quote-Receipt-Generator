@@ -22,6 +22,6 @@ dependencyResolutionManagement {
   }
 }
 
-rootProject.name = "QuoteReceipt"
+rootProject.name = "QuoteReceiptGenerator"
 
 include(":app")
