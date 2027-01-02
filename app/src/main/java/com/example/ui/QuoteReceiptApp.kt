@@ -22,6 +22,7 @@ import androidx.compose.material.icons.outlined.EditNote
 import androidx.compose.material.icons.outlined.FolderCopy
 import androidx.compose.material.icons.outlined.NoteAdd
 import androidx.compose.material.icons.outlined.Preview
+import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material.icons.rounded.Bookmark
 import androidx.compose.material.icons.rounded.EditNote
 import androidx.compose.material.icons.rounded.FolderCopy
@@ -47,7 +48,9 @@ import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -56,6 +59,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.R
@@ -64,7 +68,11 @@ import com.example.domain.LocalizedStrings
 import com.example.domain.PdfExportEngine
 import com.example.domain.UiStrings
 import com.example.domain.VatCalculator
+import com.example.ui.components.ExitConfirmationDialog
+import com.example.ui.components.OfflinePrivacyPolicySheet
+import com.example.ui.components.SettingsSheet
 import com.example.ui.components.ZatcaInspectorSheet
+import com.example.ui.components.findActivity
 import com.example.ui.screens.ArchiveScreen
 import com.example.ui.screens.EditorScreen
 import com.example.ui.screens.PreviewScreen
@@ -86,6 +94,9 @@ fun QuoteReceiptApp(vm: DocumentViewModel) {
     val lang = state.document.language
     val s = LocalizedStrings.of(lang)
     val font = fontFamilyFor(lang)
+    var showSettingsSheet by remember { mutableStateOf(false) }
+    var showOfflinePrivacySheet by remember { mutableStateOf(false) }
+    var showExitDialog by remember { mutableStateOf(false) }
 
     LaunchedEffect(Unit) {
         vm.messages.collect { msg ->
@@ -93,8 +104,12 @@ fun QuoteReceiptApp(vm: DocumentViewModel) {
         }
     }
 
-    BackHandler(enabled = state.currentTab != AppTab.EDITOR) {
-        vm.selectTab(AppTab.EDITOR)
+    BackHandler(enabled = !showSettingsSheet && !showOfflinePrivacySheet && !showExitDialog && !state.showZatcaInspector) {
+        if (state.currentTab != AppTab.EDITOR) {
+            vm.selectTab(AppTab.EDITOR)
+        } else {
+            showExitDialog = true
+        }
     }
 
     BoxWithConstraints(
@@ -138,7 +153,9 @@ fun QuoteReceiptApp(vm: DocumentViewModel) {
                                         fontFamily = font,
                                         fontWeight = FontWeight.SemiBold,
                                         color = InkBlack
-                                    )
+                                    ),
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
                                 )
                             }
                         },
@@ -161,6 +178,16 @@ fun QuoteReceiptApp(vm: DocumentViewModel) {
                                     imageVector = if (state.isSavedCurrent) Icons.Rounded.Bookmark else Icons.Outlined.BookmarkBorder,
                                     contentDescription = s.saveDesc,
                                     tint = if (state.isSavedCurrent) ReceiptEmerald else InkBlack
+                                )
+                            }
+                            IconButton(
+                                onClick = { showSettingsSheet = true },
+                                modifier = Modifier.testTag("topbar_settings_btn")
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Outlined.Settings,
+                                    contentDescription = s.settingsDesc,
+                                    tint = InkBlack
                                 )
                             }
                         }
@@ -307,6 +334,41 @@ fun QuoteReceiptApp(vm: DocumentViewModel) {
                 vm.setZatcaInspectorVisible(false)
                 vm.notifyMessage(s.copiedToast)
             }
+        )
+    }
+
+    if (showSettingsSheet) {
+        SettingsSheet(
+            language = lang,
+            onDismiss = { showSettingsSheet = false },
+            onOpenOfflinePrivacy = {
+                showSettingsSheet = false
+                showOfflinePrivacySheet = true
+            },
+            onRequestExit = {
+                showSettingsSheet = false
+                showExitDialog = true
+            },
+            onLinkError = { msg -> vm.notifyMessage(msg) }
+        )
+    }
+
+    if (showOfflinePrivacySheet) {
+        OfflinePrivacyPolicySheet(
+            language = lang,
+            onDismiss = { showOfflinePrivacySheet = false },
+            onLinkError = { msg -> vm.notifyMessage(msg) }
+        )
+    }
+
+    if (showExitDialog) {
+        ExitConfirmationDialog(
+            language = lang,
+            onConfirmExit = {
+                showExitDialog = false
+                context.findActivity()?.finishAffinity()
+            },
+            onDismiss = { showExitDialog = false }
         )
     }
 }

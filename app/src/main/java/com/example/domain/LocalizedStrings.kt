@@ -157,7 +157,26 @@ data class UiStrings(
     val copiedToast: String,
     val deletedToast: String,
     val blankReadyToast: (DocumentType) -> String,
-    val vatShortMode: (VatMode, String) -> String
+    val vatShortMode: (VatMode, String) -> String,
+    val settingsTitle: String,
+    val settingsDesc: String,
+    val developerSectionTitle: String,
+    val developerNameLabel: String,
+    val countryLabel: String,
+    val websiteLabel: String,
+    val privacyPolicyLabel: String,
+    val appVersionLabel: String,
+    val buildNumberLabel: String,
+    val exitAppBtn: String,
+    val exitDialogTitle: String,
+    val exitDialogMessage: String,
+    val yesBtn: String,
+    val noBtn: String,
+    val openLinkErrorToast: String,
+    val offlinePrivacyLabel: String,
+    val offlinePrivacySubtitle: String,
+    val openOnlinePolicyBtn: String,
+    val closeBtn: String
 )
 
 object LocalizedStrings {
@@ -302,7 +321,26 @@ object LocalizedStrings {
         copiedToast = "ZATCA Base64 copied",
         deletedToast = "Deleted saved document",
         blankReadyToast = { type -> "Blank ${if (type == DocumentType.QUOTATION) "Quotation" else "Money Receipt"} ready" },
-        vatShortMode = { mode, rate -> if (mode == VatMode.EXCLUSIVE) "Excl. (+$rate%)" else "Incl. ($rate%)" }
+        vatShortMode = { mode, rate -> if (mode == VatMode.EXCLUSIVE) "Excl. (+$rate%)" else "Incl. ($rate%)" },
+        settingsTitle = "Settings",
+        settingsDesc = "Settings",
+        developerSectionTitle = "Developer & Legal",
+        developerNameLabel = "Developer",
+        countryLabel = "Country",
+        websiteLabel = "Website",
+        privacyPolicyLabel = "Privacy Policy",
+        appVersionLabel = "Version",
+        buildNumberLabel = "Build No.",
+        exitAppBtn = "Exit App",
+        exitDialogTitle = "Exit App?",
+        exitDialogMessage = "Do you want to close Quote Receipt Generator?",
+        yesBtn = "Yes",
+        noBtn = "No",
+        openLinkErrorToast = "Unable to open link",
+        offlinePrivacyLabel = "Privacy Policy (Offline)",
+        offlinePrivacySubtitle = "Read anytime without internet",
+        openOnlinePolicyBtn = "Open Online Version",
+        closeBtn = "Close"
     )
 
     private val bengali = UiStrings(
@@ -418,7 +456,26 @@ object LocalizedStrings {
         copiedToast = "Base64 কপি করা হয়েছে",
         deletedToast = "ডকুমেন্ট মুছে ফেলা হয়েছে",
         blankReadyToast = { type -> "নতুন ফাঁকা ${if (type == DocumentType.QUOTATION) "কোটেশন" else "মানি রিসিট"} প্রস্তুত" },
-        vatShortMode = { mode, rate -> if (mode == VatMode.EXCLUSIVE) "ভ্যাট যোগ (+$rate%)" else "ভ্যাট সহ ($rate%)" }
+        vatShortMode = { mode, rate -> if (mode == VatMode.EXCLUSIVE) "ভ্যাট যোগ (+$rate%)" else "ভ্যাট সহ ($rate%)" },
+        settingsTitle = "সেটিংস",
+        settingsDesc = "সেটিংস",
+        developerSectionTitle = "ডেভেলপার ও নীতিমালা",
+        developerNameLabel = "ডেভেলপারের নাম",
+        countryLabel = "দেশ",
+        websiteLabel = "ওয়েবসাইট",
+        privacyPolicyLabel = "প্রাইভেসি পলিসি",
+        appVersionLabel = "ভার্সন",
+        buildNumberLabel = "বিল্ড নম্বর",
+        exitAppBtn = "অ্যাপ থেকে বের হন",
+        exitDialogTitle = "অ্যাপ থেকে বের হবেন?",
+        exitDialogMessage = "আপনি কি অ্যাপটি বন্ধ করতে চান?",
+        yesBtn = "হ্যাঁ",
+        noBtn = "না",
+        openLinkErrorToast = "লিঙ্কটি খোলা যায়নি",
+        offlinePrivacyLabel = "প্রাইভেসি পলিসি (অফলাইন)",
+        offlinePrivacySubtitle = "ইন্টারনেট ছাড়াই পড়ুন",
+        openOnlinePolicyBtn = "অনলাইনে দেখুন",
+        closeBtn = "বন্ধ করুন"
     )
 
     private val arabic = UiStrings(
@@ -534,6 +591,25 @@ object LocalizedStrings {
         copiedToast = "تم نسخ Base64",
         deletedToast = "تم حذف المستند",
         blankReadyToast = { type -> "تم تجهيز ${if (type == DocumentType.QUOTATION) "عرض سعر" else "سند قبض"} جديد" },
-        vatShortMode = { mode, rate -> if (mode == VatMode.EXCLUSIVE) "غير شامل (+$rate%)" else "شامل ($rate%)" }
+        vatShortMode = { mode, rate -> if (mode == VatMode.EXCLUSIVE) "غير شامل (+$rate%)" else "شامل ($rate%)" },
+        settingsTitle = "الإعدادات",
+        settingsDesc = "الإعدادات",
+        developerSectionTitle = "المطور والخصوصية",
+        developerNameLabel = "اسم المطور",
+        countryLabel = "الدولة",
+        websiteLabel = "الموقع الإلكتروني",
+        privacyPolicyLabel = "سياسة الخصوصية",
+        appVersionLabel = "الإصدار",
+        buildNumberLabel = "رقم البناء",
+        exitAppBtn = "الخروج من التطبيق",
+        exitDialogTitle = "هل تريد الخروج؟",
+        exitDialogMessage = "هل تريد إغلاق تطبيق Quote Receipt Generator؟",
+        yesBtn = "نعم",
+        noBtn = "لا",
+        openLinkErrorToast = "تعذر فتح الرابط",
+        offlinePrivacyLabel = "سياسة الخصوصية (بدون إنترنت)",
+        offlinePrivacySubtitle = "اقرأها في أي وقت دون اتصال",
+        openOnlinePolicyBtn = "فتح النسخة الإلكترونية",
+        closeBtn = "إغلاق"
     )
 }
