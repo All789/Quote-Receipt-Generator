@@ -3,6 +3,7 @@ package com.example.ui
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
+import com.example.data.model.CatalogProduct
 import com.example.data.model.DiscountType
 import com.example.data.model.DocumentLanguage
 import com.example.data.model.DocumentRecord
@@ -12,6 +13,7 @@ import com.example.data.model.LineItem
 import com.example.data.model.PaymentMethod
 import com.example.data.model.VatMode
 import com.example.data.model.ZatcaTlvData
+import com.example.data.repository.CatalogRepository
 import com.example.data.repository.DocumentRepository
 import com.example.domain.LocalizedStrings
 import com.example.domain.VatCalculator
@@ -43,13 +45,17 @@ data class MainUiState(
     val totals: DocumentTotals = VatCalculator.calculate(DocumentRecord()),
     val zatcaTlv: ZatcaTlvData = ZatcaQrGenerator.buildTlvData(DocumentRecord(), VatCalculator.calculate(DocumentRecord())),
     val savedDocuments: List<DocumentRecord> = emptyList(),
+    val catalogProducts: List<CatalogProduct> = emptyList(),
     val archiveFilter: ArchiveFilter = ArchiveFilter.ALL,
     val showZatcaInspector: Boolean = false,
     val sellerSectionExpanded: Boolean = false,
     val isSavedCurrent: Boolean = false
 )
 
-class DocumentViewModel(private val repository: DocumentRepository) : ViewModel() {
+class DocumentViewModel(
+    private val repository: DocumentRepository,
+    private val catalogRepository: CatalogRepository
+) : ViewModel() {
 
     private val initialDoc = createBlankDocument(DocumentType.QUOTATION)
     private val _currentDoc = MutableStateFlow(initialDoc)
@@ -65,13 +71,16 @@ class DocumentViewModel(private val repository: DocumentRepository) : ViewModel(
     val savedDocuments: StateFlow<List<DocumentRecord>> = repository.documents
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
+    val catalogProducts: StateFlow<List<CatalogProduct>> = catalogRepository.products
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
+
     val uiState: StateFlow<MainUiState> = combine(
         _currentTab,
         _currentDoc,
-        savedDocuments,
+        combine(savedDocuments, catalogProducts) { docs, prods -> docs to prods },
         _archiveFilter,
         combine(_showZatcaInspector, _sellerSectionExpanded, _isSavedCurrent) { a, b, c -> Triple(a, b, c) }
-    ) { tab, doc, archive, filter, flags ->
+    ) { tab, doc, lists, filter, flags ->
         val totals = VatCalculator.calculate(doc)
         val tlv = ZatcaQrGenerator.buildTlvData(doc, totals)
         MainUiState(
@@ -79,7 +88,8 @@ class DocumentViewModel(private val repository: DocumentRepository) : ViewModel(
             document = doc,
             totals = totals,
             zatcaTlv = tlv,
-            savedDocuments = archive,
+            savedDocuments = lists.first,
+            catalogProducts = lists.second,
             archiveFilter = filter,
             showZatcaInspector = flags.first,
             sellerSectionExpanded = flags.second,
@@ -256,6 +266,32 @@ class DocumentViewModel(private val repository: DocumentRepository) : ViewModel(
         }
     }
 
+    fun applyCatalogProductToLine(lineId: String, product: CatalogProduct) {
+        updateLineItem(lineId) { line ->
+            line.copy(
+                description = product.displayDescription(),
+                unit = product.unit.ifBlank { "Pcs" },
+                unitPriceText = product.defaultPriceText.ifBlank { line.unitPriceText }
+            )
+        }
+    }
+
+    fun saveCatalogProduct(product: CatalogProduct) {
+        val lang = _currentDoc.value.language
+        viewModelScope.launch {
+            catalogRepository.save(product)
+            _messages.tryEmit(LocalizedStrings.of(lang).productSavedToast(product.modelName.trim()))
+        }
+    }
+
+    fun deleteCatalogProduct(id: String) {
+        val lang = _currentDoc.value.language
+        viewModelScope.launch {
+            catalogRepository.delete(id)
+            _messages.tryEmit(LocalizedStrings.of(lang).productDeletedToast)
+        }
+    }
+
     fun notifyMessage(msg: String) {
         _messages.tryEmit(msg)
     }
@@ -299,10 +335,13 @@ class DocumentViewModel(private val repository: DocumentRepository) : ViewModel(
         }.format(Date())
     }
 
-    class Factory(private val repository: DocumentRepository) : ViewModelProvider.Factory {
+    class Factory(
+        private val repository: DocumentRepository,
+        private val catalogRepository: CatalogRepository
+    ) : ViewModelProvider.Factory {
         @Suppress("UNCHECKED_CAST")
         override fun <T : ViewModel> create(modelClass: Class<T>): T {
-            return DocumentViewModel(repository) as T
+            return DocumentViewModel(repository, catalogRepository) as T
         }
     }
 }

@@ -7,6 +7,7 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.lifecycle.ViewModelProvider
 import com.example.data.local.AppDatabase
+import com.example.data.repository.CatalogRepository
 import com.example.data.repository.DocumentRepository
 import com.example.ui.DocumentViewModel
 import com.example.ui.QuoteReceiptApp
@@ -28,9 +29,10 @@ class MainActivity : ComponentActivity() {
 
         val db = AppDatabase.getInstance(applicationContext)
         val repository = DocumentRepository(db.documentDao())
+        val catalogRepository = CatalogRepository(db.catalogProductDao())
         val viewModel = ViewModelProvider(
             this,
-            DocumentViewModel.Factory(repository)
+            DocumentViewModel.Factory(repository, catalogRepository)
         )[DocumentViewModel::class.java]
 
         setContent {

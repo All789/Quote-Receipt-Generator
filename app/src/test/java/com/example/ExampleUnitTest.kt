@@ -87,4 +87,30 @@ class ExampleUnitTest {
         assertEquals('\u2066', isolated.first())
         assertEquals('\u2069', isolated.last())
     }
+
+    @Test
+    fun catalogProduct_formatsDescriptionAndCategoryLabels() {
+        val cam = com.example.data.model.CatalogProduct(
+            categoryKey = com.example.data.model.ProductCategory.CAMERA.name,
+            modelName = "DS-2CD2143G2-I",
+            serialNumber = "SN-849201"
+        )
+        assertEquals("DS-2CD2143G2-I (S/N: SN-849201)", cam.displayDescription())
+        assertEquals("Camera", cam.categoryLabel(com.example.data.model.DocumentLanguage.ENGLISH))
+        assertEquals("ক্যামেরা", cam.categoryLabel(com.example.data.model.DocumentLanguage.BENGALI))
+        assertEquals("كاميرا", cam.categoryLabel(com.example.data.model.DocumentLanguage.ARABIC))
+
+        val nvr = com.example.data.model.CatalogProduct(
+            categoryKey = com.example.data.model.ProductCategory.NVR.name,
+            modelName = "DS-7616NI-Q2",
+            serialNumber = ""
+        )
+        assertEquals("DS-7616NI-Q2", nvr.displayDescription())
+
+        val custom = com.example.data.model.CatalogProduct(
+            categoryKey = "Intercom",
+            modelName = "VTH2421FW-P"
+        )
+        assertEquals("Intercom", custom.categoryLabel(com.example.data.model.DocumentLanguage.ENGLISH))
+    }
 }

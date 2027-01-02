@@ -64,6 +64,7 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.data.model.CalculatedLine
+import com.example.data.model.CatalogProduct
 import com.example.data.model.DiscountType
 import com.example.data.model.DocumentLanguage
 import com.example.data.model.DocumentRecord
@@ -77,6 +78,7 @@ import com.example.domain.LocalizedStrings
 import com.example.domain.VatCalculator
 import com.example.ui.DocumentViewModel
 import com.example.ui.components.AmountInWordsBox
+import com.example.ui.components.CatalogLineItemPicker
 import com.example.ui.components.DocumentTypeSegmentedToggle
 import com.example.ui.components.PaperTextField
 import com.example.ui.components.SectionHeader
@@ -102,8 +104,10 @@ fun EditorScreen(
     doc: DocumentRecord,
     totals: DocumentTotals,
     tlv: ZatcaTlvData,
+    catalogProducts: List<CatalogProduct>,
     sellerExpanded: Boolean,
     vm: DocumentViewModel,
+    onOpenCatalog: () -> Unit,
     onOpenPreview: () -> Unit,
     onPrintPdf: () -> Unit,
     onSharePdf: () -> Unit,
@@ -518,10 +522,13 @@ fun EditorScreen(
                         index = idx + 1,
                         item = item,
                         calculatedLine = calcLine,
+                        catalogProducts = catalogProducts,
                         vatMode = doc.vatMode,
                         vatRatePercent = doc.vatRatePercent,
                         language = lang,
                         canDelete = doc.items.size > 1,
+                        onSelectCatalogProduct = { product -> vm.applyCatalogProductToLine(item.id, product) },
+                        onOpenCatalog = onOpenCatalog,
                         onUpdate = { transform -> vm.updateLineItem(item.id, transform) },
                         onDelete = { vm.removeLineItem(item.id) }
                     )
@@ -864,10 +871,13 @@ private fun LineItemEditorCard(
     index: Int,
     item: LineItem,
     calculatedLine: CalculatedLine?,
+    catalogProducts: List<CatalogProduct>,
     vatMode: VatMode,
     vatRatePercent: Double,
     language: DocumentLanguage,
     canDelete: Boolean,
+    onSelectCatalogProduct: (CatalogProduct) -> Unit,
+    onOpenCatalog: () -> Unit,
     onUpdate: ((LineItem) -> LineItem) -> Unit,
     onDelete: () -> Unit
 ) {
@@ -909,6 +919,14 @@ private fun LineItemEditorCard(
                     }
                 }
             }
+
+            CatalogLineItemPicker(
+                lineIndex = index,
+                catalogProducts = catalogProducts,
+                language = language,
+                onSelectProduct = onSelectCatalogProduct,
+                onOpenCatalog = onOpenCatalog
+            )
 
             PaperTextField(
                 value = item.description,

@@ -70,6 +70,7 @@ import com.example.domain.UiStrings
 import com.example.domain.VatCalculator
 import com.example.ui.components.ExitConfirmationDialog
 import com.example.ui.components.OfflinePrivacyPolicySheet
+import com.example.ui.components.ProductCatalogSheet
 import com.example.ui.components.SettingsSheet
 import com.example.ui.components.ZatcaInspectorSheet
 import com.example.ui.components.findActivity
@@ -95,6 +96,7 @@ fun QuoteReceiptApp(vm: DocumentViewModel) {
     val s = LocalizedStrings.of(lang)
     val font = fontFamilyFor(lang)
     var showSettingsSheet by remember { mutableStateOf(false) }
+    var showCatalogSheet by remember { mutableStateOf(false) }
     var showOfflinePrivacySheet by remember { mutableStateOf(false) }
     var showExitDialog by remember { mutableStateOf(false) }
 
@@ -104,7 +106,7 @@ fun QuoteReceiptApp(vm: DocumentViewModel) {
         }
     }
 
-    BackHandler(enabled = !showSettingsSheet && !showOfflinePrivacySheet && !showExitDialog && !state.showZatcaInspector) {
+    BackHandler(enabled = !showSettingsSheet && !showCatalogSheet && !showOfflinePrivacySheet && !showExitDialog && !state.showZatcaInspector) {
         if (state.currentTab != AppTab.EDITOR) {
             vm.selectTab(AppTab.EDITOR)
         } else {
@@ -278,8 +280,10 @@ fun QuoteReceiptApp(vm: DocumentViewModel) {
                         doc = state.document,
                         totals = state.totals,
                         tlv = state.zatcaTlv,
+                        catalogProducts = state.catalogProducts,
                         sellerExpanded = state.sellerSectionExpanded,
                         vm = vm,
+                        onOpenCatalog = { showCatalogSheet = true },
                         onOpenPreview = { vm.selectTab(AppTab.PREVIEW) },
                         onPrintPdf = {
                             PdfExportEngine.printDocument(context, state.document, state.totals)
@@ -340,7 +344,12 @@ fun QuoteReceiptApp(vm: DocumentViewModel) {
     if (showSettingsSheet) {
         SettingsSheet(
             language = lang,
+            catalogCount = state.catalogProducts.size,
             onDismiss = { showSettingsSheet = false },
+            onOpenCatalog = {
+                showSettingsSheet = false
+                showCatalogSheet = true
+            },
             onOpenOfflinePrivacy = {
                 showSettingsSheet = false
                 showOfflinePrivacySheet = true
@@ -350,6 +359,16 @@ fun QuoteReceiptApp(vm: DocumentViewModel) {
                 showExitDialog = true
             },
             onLinkError = { msg -> vm.notifyMessage(msg) }
+        )
+    }
+
+    if (showCatalogSheet) {
+        ProductCatalogSheet(
+            products = state.catalogProducts,
+            language = lang,
+            onSaveProduct = vm::saveCatalogProduct,
+            onDeleteProduct = vm::deleteCatalogProduct,
+            onDismiss = { showCatalogSheet = false }
         )
     }
 

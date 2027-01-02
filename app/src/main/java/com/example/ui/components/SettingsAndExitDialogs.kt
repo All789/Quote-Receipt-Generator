@@ -28,6 +28,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.ExitToApp
 import androidx.compose.material.icons.automirrored.outlined.OpenInNew
 import androidx.compose.material.icons.outlined.Info
+import androidx.compose.material.icons.outlined.Inventory2
 import androidx.compose.material.icons.outlined.Language
 import androidx.compose.material.icons.outlined.Person
 import androidx.compose.material.icons.outlined.Policy
@@ -93,7 +94,9 @@ object AppInfoConstants {
 @Composable
 fun SettingsSheet(
     language: DocumentLanguage,
+    catalogCount: Int,
     onDismiss: () -> Unit,
+    onOpenCatalog: () -> Unit,
     onOpenOfflinePrivacy: () -> Unit,
     onRequestExit: () -> Unit,
     onLinkError: (String) -> Unit
@@ -177,6 +180,78 @@ fun SettingsSheet(
                                     font = font
                                 )
                             }
+                        }
+                    }
+                }
+
+                // Product Catalog Quick Entry (Models & Serial Numbers)
+                Surface(
+                    shape = RoundedCornerShape(14.dp),
+                    color = PaperWhite,
+                    border = BorderStroke(1.dp, QuotationAccent.copy(alpha = 0.28f)),
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .heightIn(min = 64.dp)
+                            .clickable(onClick = onOpenCatalog)
+                            .padding(horizontal = 14.dp, vertical = 12.dp)
+                            .testTag("settings_catalog_row"),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Box(
+                            modifier = Modifier
+                                .size(38.dp)
+                                .clip(RoundedCornerShape(10.dp))
+                                .background(QuotationContainer),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Icon(
+                                imageVector = Icons.Outlined.Inventory2,
+                                contentDescription = s.productCatalogTitle,
+                                tint = QuotationAccent,
+                                modifier = Modifier.size(20.dp)
+                            )
+                        }
+                        Spacer(Modifier.width(12.dp))
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                text = s.productCatalogTitle,
+                                style = MaterialTheme.typography.bodyMedium.copy(
+                                    fontFamily = font,
+                                    fontWeight = FontWeight.SemiBold,
+                                    color = InkBlack
+                                )
+                            )
+                            Spacer(Modifier.height(2.dp))
+                            Text(
+                                text = s.productCatalogSubtitle,
+                                style = MaterialTheme.typography.labelSmall.copy(
+                                    fontFamily = font,
+                                    color = InkMuted,
+                                    fontSize = 11.sp
+                                ),
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                        }
+                        Spacer(Modifier.width(8.dp))
+                        Surface(
+                            shape = RoundedCornerShape(8.dp),
+                            color = QuotationContainer,
+                            border = BorderStroke(0.5.dp, HairlineStrong)
+                        ) {
+                            Text(
+                                text = catalogCount.toString(),
+                                style = MaterialTheme.typography.labelMedium.copy(
+                                    fontFamily = JetBrainsMonoFontFamily,
+                                    fontWeight = FontWeight.Bold,
+                                    color = QuotationAccent,
+                                    textDirection = TextDirection.Ltr
+                                ),
+                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
+                            )
                         }
                     }
                 }
