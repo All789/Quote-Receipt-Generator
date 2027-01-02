@@ -8,7 +8,8 @@ enum class ProductCategory(
     val titleAr: String,
     val defaultUnit: String = "Pcs"
 ) {
-    CAMERA("Camera", "ক্যামেরা", "كاميرا", "Pcs"),
+    CAMERA_IP("Camera (IP)", "ক্যামেরা (আইপি)", "كاميرا IP", "Pcs"),
+    CAMERA_ANALOG("Camera (Analog)", "ক্যামেরা (আদি)", "كاميرا عادي", "Pcs"),
     NVR("NVR", "এনভিআর", "إن في آر", "Pcs"),
     DVR("DVR", "ডিভিআর", "دي في آر", "Pcs"),
     STORAGE("HDD / Storage", "হার্ডডিস্ক / স্টোরেজ", "قرص تخزين", "Pcs"),
@@ -30,14 +31,22 @@ enum class ProductCategory(
         }
 
         fun displayLabel(categoryKey: String, language: DocumentLanguage): String {
-            return fromKey(categoryKey)?.label(language) ?: categoryKey.trim()
+            val trimmed = categoryKey.trim()
+            if (trimmed.equals("CAMERA", ignoreCase = true)) {
+                return when (language) {
+                    DocumentLanguage.ENGLISH -> "Camera"
+                    DocumentLanguage.BENGALI -> "ক্যামেরা"
+                    DocumentLanguage.ARABIC -> "كاميرا"
+                }
+            }
+            return fromKey(trimmed)?.label(language) ?: trimmed
         }
     }
 }
 
 data class CatalogProduct(
     val id: String = UUID.randomUUID().toString(),
-    val categoryKey: String = ProductCategory.CAMERA.name,
+    val categoryKey: String = ProductCategory.CAMERA_IP.name,
     val modelName: String = "",
     val serialNumber: String = "",
     val unit: String = "Pcs",

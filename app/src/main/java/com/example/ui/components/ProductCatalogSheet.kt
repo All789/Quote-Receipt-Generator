@@ -25,6 +25,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.Cable
+import androidx.compose.material.icons.outlined.CameraAlt
 import androidx.compose.material.icons.outlined.Category
 import androidx.compose.material.icons.outlined.DeleteOutline
 import androidx.compose.material.icons.outlined.Dns
@@ -95,7 +96,8 @@ import com.example.ui.theme.fontFamilyFor
 import java.util.UUID
 
 private fun categoryIcon(categoryKey: String): ImageVector = when (ProductCategory.fromKey(categoryKey)) {
-    ProductCategory.CAMERA -> Icons.Outlined.Videocam
+    ProductCategory.CAMERA_IP -> Icons.Outlined.Videocam
+    ProductCategory.CAMERA_ANALOG -> Icons.Outlined.CameraAlt
     ProductCategory.NVR -> Icons.Outlined.Dns
     ProductCategory.DVR -> Icons.Outlined.Memory
     ProductCategory.STORAGE -> Icons.Outlined.Storage
@@ -103,7 +105,11 @@ private fun categoryIcon(categoryKey: String): ImageVector = when (ProductCatego
     ProductCategory.POWER -> Icons.Outlined.Power
     ProductCategory.NETWORK -> Icons.Outlined.Router
     ProductCategory.ACCESSORIES -> Icons.Outlined.Inventory2
-    ProductCategory.OTHER, null -> Icons.Outlined.Category
+    ProductCategory.OTHER, null -> if (categoryKey.equals("CAMERA", ignoreCase = true)) {
+        Icons.Outlined.Videocam
+    } else {
+        Icons.Outlined.Category
+    }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -123,7 +129,7 @@ fun ProductCatalogSheet(
     var selectedFilterKey by remember { mutableStateOf("ALL") }
     var showForm by remember { mutableStateOf(products.isEmpty()) }
     var editingId by remember { mutableStateOf<String?>(null) }
-    var formCategoryKey by remember { mutableStateOf(ProductCategory.CAMERA.name) }
+    var formCategoryKey by remember { mutableStateOf(ProductCategory.CAMERA_IP.name) }
     var customCategoryName by remember { mutableStateOf("") }
     var modelName by remember { mutableStateOf("") }
     var serialNumber by remember { mutableStateOf("") }
@@ -145,7 +151,7 @@ fun ProductCatalogSheet(
         else products.filter { it.normalizedKey().equals(selectedFilterKey, ignoreCase = true) }
     }
 
-    fun resetForm(defaultCategory: String = ProductCategory.CAMERA.name) {
+    fun resetForm(defaultCategory: String = ProductCategory.CAMERA_IP.name) {
         editingId = null
         formCategoryKey = defaultCategory
         customCategoryName = ""
@@ -263,7 +269,7 @@ fun ProductCatalogSheet(
                         onClick = {
                             resetForm(
                                 if (selectedFilterKey != "ALL") selectedFilterKey
-                                else ProductCategory.CAMERA.name
+                                else ProductCategory.CAMERA_IP.name
                             )
                             showForm = true
                         },
@@ -851,7 +857,7 @@ fun CatalogLineItemPicker(
     }
 
     var selectedCategoryKey by remember(availableCategories) {
-        mutableStateOf(availableCategories.firstOrNull() ?: ProductCategory.CAMERA.name)
+        mutableStateOf(availableCategories.firstOrNull() ?: ProductCategory.CAMERA_IP.name)
     }
     var categoryMenuExpanded by remember { mutableStateOf(false) }
     var modelMenuExpanded by remember { mutableStateOf(false) }

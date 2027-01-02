@@ -90,15 +90,24 @@ class ExampleUnitTest {
 
     @Test
     fun catalogProduct_formatsDescriptionAndCategoryLabels() {
-        val cam = com.example.data.model.CatalogProduct(
-            categoryKey = com.example.data.model.ProductCategory.CAMERA.name,
+        val camIp = com.example.data.model.CatalogProduct(
+            categoryKey = com.example.data.model.ProductCategory.CAMERA_IP.name,
             modelName = "DS-2CD2143G2-I",
             serialNumber = "SN-849201"
         )
-        assertEquals("DS-2CD2143G2-I (S/N: SN-849201)", cam.displayDescription())
-        assertEquals("Camera", cam.categoryLabel(com.example.data.model.DocumentLanguage.ENGLISH))
-        assertEquals("ক্যামেরা", cam.categoryLabel(com.example.data.model.DocumentLanguage.BENGALI))
-        assertEquals("كاميرا", cam.categoryLabel(com.example.data.model.DocumentLanguage.ARABIC))
+        assertEquals("DS-2CD2143G2-I (S/N: SN-849201)", camIp.displayDescription())
+        assertEquals("Camera (IP)", camIp.categoryLabel(com.example.data.model.DocumentLanguage.ENGLISH))
+        assertEquals("ক্যামেরা (আইপি)", camIp.categoryLabel(com.example.data.model.DocumentLanguage.BENGALI))
+        assertEquals("كاميرا IP", camIp.categoryLabel(com.example.data.model.DocumentLanguage.ARABIC))
+
+        val camAdi = com.example.data.model.CatalogProduct(
+            categoryKey = com.example.data.model.ProductCategory.CAMERA_ANALOG.name,
+            modelName = "DS-2CE56D0T-IRPF",
+            serialNumber = "SN-220011"
+        )
+        assertEquals("Camera (Analog)", camAdi.categoryLabel(com.example.data.model.DocumentLanguage.ENGLISH))
+        assertEquals("ক্যামেরা (আদি)", camAdi.categoryLabel(com.example.data.model.DocumentLanguage.BENGALI))
+        assertEquals("كاميرا عادي", camAdi.categoryLabel(com.example.data.model.DocumentLanguage.ARABIC))
 
         val nvr = com.example.data.model.CatalogProduct(
             categoryKey = com.example.data.model.ProductCategory.NVR.name,
